@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skydo Competitive Ad Intelligence — Approach & Methodology</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #FFFFFF;
+      --elevated: #F3F4F6;
+      --dark: #1E2756;
+      --accent: #3B4CB8;
+      --accent-dark: #2D3A8C;
+      --accent-dim: rgba(59,76,184,0.08);
+      --cta: #22C55E;
+      --cta-dark: #16A34A;
+      --text: #111827;
+      --text-2: #4B5563;
+      --text-3: #9CA3AF;
+      --border: #E5E7EB;
+      --danger-bg: #FEE2E2; --danger: #B91C1C;
+      --warn-bg: #FEF3C7; --warn: #92400E;
+      --ok-bg: #D1FAE5; --ok: #065F46;
+      --info-bg: #DBEAFE; --info: #1E40AF;
+      --r: 12px; --r-sm: 8px;
+      --shadow: 0 1px 2px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+      --shadow-up: 0 8px 32px rgba(0,0,0,0.10);
+      --max: 1100px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; -webkit-font-smoothing: antialiased; }
+
+    /* TYPOGRAPHY */
+    h1 { font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; }
+    h2 { font-size: clamp(1.4rem, 2.8vw, 2rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.025em; }
+    h3 { font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; }
+    p { color: var(--text-2); font-size: 0.93rem; line-height: 1.7; }
+    .lbl { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-3); }
+
+    /* LAYOUT */
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 2rem; }
+
+    /* HEADER */
+    .site-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 3.5rem 0 0;
+      text-align: center;
+    }
+    .header-eyebrow {
+      font-size: 0.65rem; font-weight: 600; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--text-3); margin-bottom: 1.25rem;
+    }
+    .site-header h1 { margin-bottom: 0.75rem; }
+    .site-header h1 em { color: var(--cta); font-style: italic; }
+    .header-sub {
+      color: var(--text-2); font-size: 0.98rem; max-width: 600px;
+      margin: 0 auto 0.75rem; line-height: 1.7;
+    }
+    .header-author {
+      font-size: 0.82rem; font-weight: 600; color: var(--text);
+      margin-bottom: 2rem;
+    }
+    .header-author span { color: var(--text-3); font-weight: 400; }
+    .header-stats {
+      display: flex; justify-content: center; gap: 0; border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .hs {
+      padding: 1rem 1.75rem; text-align: center;
+      border-right: 1px solid var(--border); flex: 0 0 auto;
+    }
+    .hs:last-child { border-right: none; }
+    .hs-label { font-size: 0.6rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-3); margin-bottom: 0.15rem; }
+    .hs-value { font-size: 0.92rem; font-weight: 700; color: var(--text); }
+
+    /* TAB BAR */
+    .tab-bar {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto; overflow-y: hidden;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .tab-bar::-webkit-scrollbar { display: none; }
+    .tab-bar-inner {
+      max-width: var(--max); margin: 0 auto; padding: 0 1rem;
+      display: flex; align-items: stretch; gap: 0; min-width: max-content;
+    }
+    .stage-tab {
+      display: flex; align-items: center; gap: 0.4rem;
+      background: none; border: none; border-bottom: 2px solid transparent;
+      font-family: inherit; font-size: 0.74rem; font-weight: 500;
+      color: var(--text-3); padding: 0.8rem 0.7rem;
+      cursor: pointer; transition: all 0.18s; white-space: nowrap;
+    }
+    .stage-tab:hover { color: var(--text); }
+    .stage-tab.active { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+    .stage-dot {
+      width: 20px; height: 20px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.58rem; font-weight: 800; flex-shrink: 0;
+      background: var(--elevated); color: var(--text-3);
+      transition: all 0.18s;
+    }
+    .stage-tab.active .stage-dot {
+      background: var(--accent); color: #fff;
+    }
+
+    /* CONTENT PANEL */
+    main { min-height: 70vh; }
+    .stage-panel { display: none; padding: 3rem 0 4rem; animation: fadeUp 0.3s ease; }
+    .stage-panel.active { display: block; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .stage-head { margin-bottom: 2.5rem; }
+    .stage-num {
+      font-size: clamp(3rem, 6vw, 5rem); font-weight: 800;
+      color: rgba(0,0,0,0.04); line-height: 1; letter-spacing: -0.04em;
+      margin-bottom: -0.5rem;
+    }
+    .stage-label { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent-dark); margin-bottom: 0.4rem; display: block; }
+    .stage-head h2 { margin-bottom: 0.55rem; }
+    .stage-head p { max-width: 540px; }
+
+    /* REUSABLE COMPONENTS */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 1.65rem; box-shadow: var(--shadow); transition: transform 0.2s, box-shadow 0.2s; }
+    .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-up); }
+    .card.flat { box-shadow: none; }
+    .card.flat:hover { transform: none; box-shadow: none; }
+    .card.yl { border-left: 3px solid var(--accent); border-radius: 0 var(--r) var(--r) 0; }
+    .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+    .g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+
+    /* Badges */
+    .badge { display: inline-flex; align-items: center; font-size: 0.63rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.22rem 0.55rem; border-radius: 4px; white-space: nowrap; }
+    .bw1 { background: var(--accent); color: #fff; }
+    .bw2 { background: var(--dark); color: #fff; }
+    .bw3 { background: var(--elevated); color: var(--text-2); border: 1px solid var(--border); }
+    .b-hi { background: var(--danger-bg); color: var(--danger); }
+    .b-med { background: var(--warn-bg); color: var(--warn); }
+    .b-lo { background: var(--ok-bg); color: var(--ok); }
+    .b-info { background: var(--info-bg); color: var(--info); }
+
+    /* Tables */
+    .tbl { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    .tbl th { text-align: left; padding: 0.7rem 1rem; font-size: 0.67rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--text-3); border-bottom: 2px solid var(--border); white-space: nowrap; }
+    .tbl td { padding: 0.82rem 1rem; border-bottom: 1px solid var(--border); vertical-align: middle; color: var(--text); }
+    .tbl tr:last-child td { border-bottom: none; }
+    .tbl tr:hover td { background: var(--elevated); }
+    .tbl td.hl { font-weight: 700; }
+
+    /* Quote / Callout */
+    .qblock { border-left: 3px solid var(--accent); padding: 1.1rem 1.4rem; background: var(--accent-dim); border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+    .qblock p { font-size: 0.9rem; color: var(--text); line-height: 1.75; margin: 0; }
+
+    /* Flow diagram */
+    .flow { display: flex; align-items: stretch; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.5rem; }
+    .fstep { flex-shrink: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 0.9rem 1.1rem; text-align: center; min-width: 120px; }
+    .fstep .fi { font-size: 1.4rem; display: block; margin-bottom: 0.3rem; }
+    .fstep .fn { font-size: 0.82rem; font-weight: 700; }
+    .fstep .fa { font-size: 0.67rem; color: var(--text-3); margin-top: 0.15rem; }
+    .fstep.hl-step { border-color: var(--accent); background: var(--accent-dim); }
+    .fstep.ai-step { border-color: #818CF8; background: #EDE9FE; }
+    .fstep.out-step { border-color: #065F46; background: #D1FAE5; }
+    .farrow { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 0.4rem; flex-shrink: 0; }
+    .farrow .al { font-size: 0.6rem; font-weight: 700; color: var(--accent-dark); letter-spacing: 0.05em; white-space: nowrap; margin-bottom: 1px; }
+    .farrow .aa { font-size: 1rem; color: var(--text-3); line-height: 1; }
+
+    /* Parallel flow tracks */
+    .flow-parallel {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+      border: 1px solid var(--border); border-radius: var(--r);
+      padding: 1.25rem; background: var(--surface); margin: 0.75rem 0;
+    }
+    .flow-track { text-align: center; }
+    .flow-track .track-label { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); margin-bottom: 0.5rem; }
+    .flow-track .track-nodes { display: flex; flex-direction: column; gap: 0.4rem; align-items: center; }
+    .flow-track .tn { font-size: 0.78rem; font-weight: 600; padding: 0.45rem 0.85rem; border-radius: var(--r-sm); border: 1px solid var(--border); background: var(--elevated); }
+    .tn.meta { border-color: #818CF8; background: #EDE9FE; color: #5B21B6; }
+    .tn.google { border-color: #065F46; background: #D1FAE5; color: #065F46; }
+
+    /* Stat blocks */
+    .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; }
+    .stat-block { text-align: center; padding: 0.85rem; background: var(--elevated); border-radius: var(--r-sm); }
+    .stat-block .sv { font-size: 1.1rem; font-weight: 800; color: var(--dark); }
+    .stat-block .sl { font-size: 0.6rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); margin-top: 0.15rem; }
+
+    /* Rubric */
+    .rubric-grid { display: grid; grid-template-columns: 42px 1fr; gap: 2px 0.75rem; align-items: baseline; }
+    .rubric-score { font-size: 0.88rem; font-weight: 800; color: var(--accent-dark); text-align: center; }
+    .rubric-desc { font-size: 0.82rem; color: var(--text-2); padding: 0.25rem 0; border-bottom: 1px solid var(--border); }
+    .rubric-grid .rubric-desc:last-child { border-bottom: none; }
+
+    /* Formula block */
+    .formula-block {
+      background: var(--dark); border-radius: var(--r); padding: 1.25rem 1.5rem;
+      font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+      font-size: 0.85rem; color: var(--cta); overflow-x: auto;
+      line-height: 1.8;
+    }
+
+    /* Roadmap items */
+    .road-category { margin-bottom: 1.75rem; }
+    .road-category-label {
+      font-size: 0.65rem; font-weight: 700; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--text-3);
+      padding-bottom: 0.5rem; border-bottom: 2px solid var(--border);
+      margin-bottom: 1.25rem;
+    }
+    .road-item {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r); padding: 1.5rem;
+      margin-bottom: 1rem; transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .road-item:hover { transform: translateY(-2px); box-shadow: var(--shadow-up); }
+    .road-item-head { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.65rem; }
+    .road-num {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.68rem; font-weight: 800; flex-shrink: 0;
+      background: var(--accent); color: #fff;
+    }
+    .road-item-head h3 { font-size: 0.95rem; margin: 0; }
+    .road-item p { margin: 0; font-size: 0.88rem; }
+
+    /* Dark recommendation block */
+    .rec-dark { background: var(--dark); border-radius: var(--r); padding: 2.5rem; }
+    .rec-dark h2, .rec-dark h3 { color: #fff; }
+    .rec-dark p { color: rgba(255,255,255,0.5); }
+    .rec-dark .lbl { color: rgba(255,255,255,0.3); }
+
+    /* Footer */
+    footer { background: var(--dark); padding: 2.5rem 0; text-align: center; }
+    footer p { color: rgba(255,255,255,0.25); font-size: 0.76rem; }
+    footer strong { color: var(--cta); font-weight: 700; }
+
+    /* VERTICAL PIPELINE */
+    .pipeline {
+      position: relative;
+      padding-left: 3.5rem;
+      max-width: 700px;
+    }
+    .pipeline::before {
+      content: '';
+      position: absolute;
+      left: 15px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--border);
+    }
+    .phase {
+      position: relative;
+      margin-bottom: 2rem;
+    }
+    .phase-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.85rem;
+      border-radius: 20px;
+      margin-bottom: 0.85rem;
+      margin-left: -3.5rem;
+      position: relative;
+      z-index: 2;
+    }
+    .phase-label.setup   { background: var(--accent-dim); color: var(--accent); }
+    .phase-label.scrape  { background: #DBEAFE; color: #1E40AF; }
+    .phase-label.process { background: #FEF3C7; color: #92400E; }
+    .phase-label.ai      { background: #EDE9FE; color: #5B21B6; }
+    .phase-label.output  { background: #D1FAE5; color: #065F46; }
+
+    .pipe-node {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.7rem 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      margin-bottom: 0.5rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .pipe-node:hover { transform: translateX(3px); box-shadow: var(--shadow); }
+    .pipe-node::before {
+      content: '';
+      position: absolute;
+      left: -2.35rem;
+      top: 50%;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--border);
+      transform: translateY(-50%);
+      z-index: 2;
+      border: 2px solid var(--bg);
+    }
+    .pipe-node.trigger  { border-color: var(--accent); background: var(--accent-dim); }
+    .pipe-node.trigger::before  { background: var(--accent); }
+    .pipe-node.ai-node  { border-color: #818CF8; background: #F5F3FF; }
+    .pipe-node.ai-node::before  { background: #818CF8; }
+    .pipe-node.out-node { border-color: #059669; background: #F0FDF4; }
+    .pipe-node.out-node::before { background: #059669; }
+    .pipe-node .node-icon { font-size: 1.1rem; flex-shrink: 0; width: 24px; text-align: center; }
+    .pipe-node .node-info { display: flex; flex-direction: column; }
+    .pipe-node .node-name { font-size: 0.82rem; font-weight: 600; color: var(--text); }
+    .pipe-node .node-desc { font-size: 0.68rem; color: var(--text-3); margin-top: 1px; }
+
+    .pipe-parallel {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 0.5rem;
+      padding: 1rem;
+      background: var(--elevated);
+      border: 1px dashed var(--border);
+      border-radius: var(--r);
+      position: relative;
+    }
+    .pipe-parallel::before {
+      content: '';
+      position: absolute;
+      left: -2.35rem;
+      top: 50%;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--border);
+      transform: translateY(-50%);
+      z-index: 2;
+      border: 2px solid var(--bg);
+    }
+    .pipe-parallel .track-title {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 0.5rem;
+      text-align: center;
+    }
+    .pipe-parallel .pipe-node { margin-left: 0; }
+    .pipe-parallel .pipe-node::before { display: none; }
+
+    /* ACCORDION ROADMAP */
+    .road-item-compact {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      margin-bottom: 0.5rem;
+      overflow: hidden;
+      transition: box-shadow 0.2s;
+    }
+    .road-item-compact:hover { box-shadow: var(--shadow); }
+    .road-item-trigger {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.85rem 1.25rem;
+      cursor: pointer;
+      user-select: none;
+      width: 100%;
+      background: none;
+      border: none;
+      font-family: inherit;
+      text-align: left;
+      color: var(--text);
+    }
+    .road-item-trigger h3 {
+      font-size: 0.88rem;
+      margin: 0;
+      flex: 1;
+    }
+    .road-item-trigger .chevron {
+      font-size: 0.65rem;
+      color: var(--text-3);
+      transition: transform 0.25s;
+      flex-shrink: 0;
+    }
+    .road-item-compact.open .chevron {
+      transform: rotate(180deg);
+    }
+    .road-item-compact.open {
+      border-color: var(--accent);
+    }
+    .road-item-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+    }
+    .road-item-compact.open .road-item-body {
+      max-height: 250px;
+    }
+    .road-item-body-inner {
+      padding: 0 1.25rem 1rem 3.75rem;
+    }
+    .road-item-body-inner p {
+      font-size: 0.85rem;
+      margin: 0;
+      color: var(--text-2);
+      line-height: 1.7;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      .wrap { padding: 0 1.25rem; }
+      .g2, .g3, .g4 { grid-template-columns: 1fr; }
+      .header-stats { flex-wrap: wrap; justify-content: center; }
+      .hs { border-bottom: 1px solid var(--border); flex: 0 0 auto; }
+      .flow { flex-direction: column; align-items: stretch; }
+      .flow-parallel { grid-template-columns: 1fr; }
+      .stat-grid { grid-template-columns: 1fr 1fr; }
+      .farrow .aa { transform: rotate(90deg); }
+      .pipeline { padding-left: 2.5rem; }
+      .pipeline::before { left: 10px; }
+      .pipe-node::before { left: -1.85rem; width: 8px; height: 8px; }
+      .pipe-parallel { grid-template-columns: 1fr; }
+      .pipe-parallel::before { left: -1.85rem; width: 8px; height: 8px; }
+      .phase-label { margin-left: -2.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="wrap">
+    <div class="header-eyebrow">Skydo Growth AI &middot; Competitive Ad Intelligence</div>
+    <h1>Automated Ad Intelligence<br>for <em>Skydo</em></h1>
+    <p class="header-sub">A fully automated system that scrapes, scores, and analyzes competitor ads across Meta and Google &mdash; then generates Skydo-specific ad concepts.</p>
+    <div class="header-author">Harsh Jain Ashok <span>&middot; March 2026</span></div>
+  </div>
+  <div class="header-stats">
+    <div class="hs"><div class="hs-label">Platforms</div><div class="hs-value">2 Ad Networks</div></div>
+    <div class="hs"><div class="hs-label">Competitors</div><div class="hs-value">3 Tracked</div></div>
+    <div class="hs"><div class="hs-label">Ads Per Run</div><div class="hs-value">30+ Scored</div></div>
+    <div class="hs"><div class="hs-label">Concepts</div><div class="hs-value">5 Generated</div></div>
+    <div class="hs"><div class="hs-label">Cost / Run</div><div class="hs-value">~$0.04</div></div>
+  </div>
+</header>
+
+<!-- TAB BAR -->
+<div class="tab-bar" id="tabBar">
+  <div class="tab-bar-inner">
+    <button class="stage-tab active" data-stage="s1"><span class="stage-dot">1</span> Overview</button>
+    <button class="stage-tab" data-stage="s2"><span class="stage-dot">2</span> Workflow</button>
+    <button class="stage-tab" data-stage="s3"><span class="stage-dot">3</span> Scoring</button>
+    <button class="stage-tab" data-stage="s4"><span class="stage-dot">4</span> AI Strategy</button>
+    <button class="stage-tab" data-stage="s5"><span class="stage-dot">5</span> Competitors</button>
+    <button class="stage-tab" data-stage="s6"><span class="stage-dot">6</span> Roadmap</button>
+    <button class="stage-tab" data-stage="s7"><span class="stage-dot">7</span> Cost &amp; Specs</button>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<main>
+
+<!-- TAB 1: OVERVIEW -->
+<div class="stage-panel active" id="s1">
+  <div class="wrap">
+    <div class="stage-head">
+      <div class="stage-num">01</div>
+      <span class="stage-label">Overview</span>
+      <h2>What This System Does</h2>
+      <p>A fully automated competitive intelligence pipeline built on n8n. Every time it runs, it performs the entire research-to-output cycle without human intervention.</p>
+    </div>
+
+    <div class="qblock" style="margin-bottom: 2rem;">
+      <p><strong>The core question:</strong> What are our competitors advertising right now, how good are those ads, and how should Skydo respond?</p>
+    </div>
+
+    <div class="lbl" style="display:block; margin-bottom:0.75rem;">The Pipeline in 6 Steps</div>
+    <div style="overflow-x:auto; margin-bottom:2.5rem;">
+      <table class="tbl" style="min-width:580px;">
+        <thead><tr><th>#</th><th>Step</th><th>What Happens</th></tr></thead>
+        <tbody>
+          <tr><td class="hl">1</td><td class="hl">Scrape</td><td>Pulls live competitor ads from <strong>Meta Ad Library</strong> and <strong>Google Ads Transparency Center</strong></td></tr>
+          <tr><td class="hl">2</td><td class="hl">Filter</td><td>Keeps only cross-border payment ads. Razorpay's domestic products (gateway, POS, payroll) are excluded.</td></tr>
+          <tr><td class="hl">3</td><td class="hl">Score</td><td>AI scores each ad on 6 weighted criteria (max 37.5 points) with Skydo-specific context</td></tr>
+          <tr><td class="hl">4</td><td class="hl">Write</td><td>Scored ads, platform analysis, and concepts are written to Google Sheets</td></tr>
+          <tr><td class="hl">5</td><td class="hl">Generate</td><td>AI creates 5 original Skydo ad concepts inspired by the best competitor strategies</td></tr>
+          <tr><td class="hl">6</td><td class="hl">Report</td><td>Summary email with scores, breakdowns, top ads, and a link to the sheet</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="lbl" style="display:block; margin-bottom:0.75rem;">What You Get</div>
+    <div class="g4">
+      <div class="card">
+        <div style="font-size:1.5rem; margin-bottom:0.5rem;">&#128202;</div>
+        <h3>Scored Ads</h3>
+        <p style="font-size:0.82rem;">Every competitor ad with 6-criteria scores, weighted total, threat level, and AI commentary.</p>
+      </div>
+      <div class="card">
+        <div style="font-size:1.5rem; margin-bottom:0.5rem;">&#128161;</div>
+        <h3>Ad Concepts</h3>
+        <p style="font-size:0.82rem;">5 original Skydo ad concepts with headline, body, CTA, platform, audience, and funnel stage.</p>
+      </div>
+      <div class="card">
+        <div style="font-size:1.5rem; margin-bottom:0.5rem;">&#128200;</div>
+        <h3>Platform Analysis</h3>
+        <p style="font-size:0.82rem;">Per-platform breakdown: ad count, avg score, top format, most active competitor.</p>
+      </div>
+      <div class="card">
+        <div style="font-size:1.5rem; margin-bottom:0.5rem;">&#128231;</div>
+        <h3>Email Summary</h3>
+        <p style="font-size:0.82rem;">Quick-scan report with totals, averages, spend signals, top 3 headlines, and sheet link.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 2: WORKFLOW ARCHITECTURE -->
+<div class="stage-panel" id="s2">
+  <div class="wrap">
+    <div class="stage-head">
+      <div class="stage-num">02</div>
+      <span class="stage-label">Workflow Architecture</span>
+      <h2>How the Pipeline Works</h2>
+      <p>27 nodes orchestrated in n8n. Two parallel scraping tracks converge into a single scoring and output pipeline.</p>
+    </div>
+
+    <!-- Vertical Pipeline -->
+    <div class="lbl" style="display:block; margin-bottom:1rem;">End-to-End Flow</div>
+
+    <div class="pipeline">
+
+      <!-- PHASE 1: SETUP -->
+      <div class="phase">
+        <div class="phase-label setup">1. Setup</div>
+        <div class="pipe-node trigger">
+          <span class="node-icon">&#9654;</span>
+          <div class="node-info"><span class="node-name">Manual Trigger</span><span class="node-desc">Starts the pipeline</span></div>
+        </div>
+        <div class="pipe-node">
+          <span class="node-icon">&#128218;</span>
+          <div class="node-info"><span class="node-name">Skydo Context</span><span class="node-desc">ICP tiers, pricing, key messages</span></div>
+        </div>
+        <div class="pipe-node">
+          <span class="node-icon">&#9881;</span>
+          <div class="node-info"><span class="node-name">Config</span><span class="node-desc">API keys, competitor list, limits</span></div>
+        </div>
+      </div>
+
+      <!-- PHASE 2: SCRAPE -->
+      <div class="phase">
+        <div class="phase-label scrape">2. Scrape (Parallel)</div>
+        <div class="pipe-parallel">
+          <div>
+            <div class="track-title">Meta Ad Library</div>
+            <div class="pipe-node" style="border-color:#818CF8; background:#F5F3FF;">
+              <span class="node-icon">&#128391;</span>
+              <div class="node-info"><span class="node-name">Scrape Meta Ads</span><span class="node-desc">3 pages &middot; sequential</span></div>
+            </div>
+          </div>
+          <div>
+            <div class="track-title">Google Ads Transparency</div>
+            <div class="pipe-node" style="border-color:#059669; background:#F0FDF4;">
+              <span class="node-icon">&#128391;</span>
+              <div class="node-info"><span class="node-name">Scrape Google (Xflow + Infinity)</span><span class="node-desc">Batch 1</span></div>
+            </div>
+            <div class="pipe-node" style="border-color:#059669; background:#F0FDF4;">
+              <span class="node-icon">&#128391;</span>
+              <div class="node-info"><span class="node-name">Scrape Google (Razorpay)</span><span class="node-desc">Batch 2 &middot; timeout safety</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHASE 3: PROCESS -->
+      <div class="phase">
+        <div class="phase-label process">3. Process</div>
+        <div class="pipe-node">
+          <span class="node-icon">&#128279;</span>
+          <div class="node-info"><span class="node-name">Merge Ads</span><span class="node-desc">Append mode &mdash; combine all sources</span></div>
+        </div>
+        <div class="pipe-node">
+          <span class="node-icon">&#128269;</span>
+          <div class="node-info"><span class="node-name">Relevance Filter</span><span class="node-desc">Keywords whitelist/blacklist + spend signal</span></div>
+        </div>
+        <div class="pipe-node">
+          <span class="node-icon">&#128260;</span>
+          <div class="node-info"><span class="node-name">Dedup</span><span class="node-desc">Remove duplicates by ad_id</span></div>
+        </div>
+        <div class="pipe-node">
+          <span class="node-icon">&#9986;</span>
+          <div class="node-info"><span class="node-name">Limit 40</span><span class="node-desc">Cap for cost control</span></div>
+        </div>
+      </div>
+
+      <!-- PHASE 4: AI ANALYSIS -->
+      <div class="phase">
+        <div class="phase-label ai">4. AI Analysis</div>
+        <div class="pipe-node ai-node">
+          <span class="node-icon">&#129302;</span>
+          <div class="node-info"><span class="node-name">AI Score Ad</span><span class="node-desc">GPT-4.1-mini &middot; 6 criteria &middot; per ad</span></div>
+        </div>
+        <div class="pipe-node">
+          <span class="node-icon">&#128279;</span>
+          <div class="node-info"><span class="node-name">Merge Scores</span><span class="node-desc">Original ad data + AI output</span></div>
+        </div>
+        <div class="pipe-node out-node">
+          <span class="node-icon">&#128196;</span>
+          <div class="node-info"><span class="node-name">Write Scored Ads</span><span class="node-desc">Google Sheets &mdash; Scored Ads tab</span></div>
+        </div>
+      </div>
+
+      <!-- PHASE 5: OUTPUT -->
+      <div class="phase">
+        <div class="phase-label output">5. Output</div>
+        <div class="pipe-node">
+          <span class="node-icon">&#128221;</span>
+          <div class="node-info"><span class="node-name">Build Summary</span><span class="node-desc">Aggregate scores + platform stats</span></div>
+        </div>
+        <div class="pipe-node ai-node">
+          <span class="node-icon">&#129302;</span>
+          <div class="node-info"><span class="node-name">AI Generate Concepts</span><span class="node-desc">5 original Skydo ad concepts</span></div>
+        </div>
+        <div class="pipe-node out-node">
+          <span class="node-icon">&#128196;</span>
+          <div class="node-info"><span class="node-name">Write Concepts</span><span class="node-desc">Google Sheets &mdash; Concepts tab</span></div>
+        </div>
+        <div class="pipe-node out-node">
+          <span class="node-icon">&#9993;</span>
+          <div class="node-info"><span class="node-name">Gmail Summary</span><span class="node-desc">Email report with top ads + sheet link</span></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Node-by-Node breakdown -->
+    <div style="margin-top:3rem;">
+      <div class="lbl" style="display:block; margin-bottom:0.75rem;">Node-by-Node Breakdown</div>
+      <div class="g2" style="gap:1rem;">
+        <div class="card flat" style="padding:1.25rem;">
+          <h3 style="margin-bottom:0.4rem;">Skydo Context <span class="badge bw3">Set Node</span></h3>
+          <p style="font-size:0.82rem;">Loads Skydo's business context &mdash; what we do, pricing ($19-29 flat fees), bank partners (HDFC, DBS, Visa), certifications (RBI, SOC 2), and key differentiators. This context is injected into every AI prompt.</p>
+        </div>
+        <div class="card flat" style="padding:1.25rem;">
+          <h3 style="margin-bottom:0.4rem;">Scrape Meta Ads <span class="badge b-info">Code Node</span></h3>
+          <p style="font-size:0.82rem;">Calls Apify's Meta Ad Library scraper per competitor page. Extracts headline, body, CTA, media URLs, carousel cards, publisher platforms, and engagement data.</p>
+        </div>
+        <div class="card flat" style="padding:1.25rem;">
+          <h3 style="margin-bottom:0.4rem;">Scrape Google Ads <span class="badge b-info">Code Node</span></h3>
+          <p style="font-size:0.82rem;">Calls Apify's Google Transparency scraper. Split into two nodes (Xflow+Infinity, then Razorpay) to stay within 4-minute timeout limits. Extracts region stats, impression ranges, and serving duration.</p>
+        </div>
+        <div class="card flat" style="padding:1.25rem;">
+          <h3 style="margin-bottom:0.4rem;">Relevance Filter <span class="badge b-info">Code Node</span></h3>
+          <p style="font-size:0.82rem;">Razorpay: keyword whitelist (cross-border, MoneySaver) and blacklist (gateway, POS, payroll). Infinity & Xflow: all pass. Adds spend_signal (HIGH/MEDIUM/LOW). Cap: 16 per competitor.</p>
+        </div>
+        <div class="card flat" style="padding:1.25rem;">
+          <h3 style="margin-bottom:0.4rem;">AI Score Ad <span class="badge bw1">LangChain Agent</span></h3>
+          <p style="font-size:0.82rem;">GPT-4.1-mini configured as a senior competitive analyst. Receives Skydo context + competitor profiles + ad data. Returns structured scores via Output Parser.</p>
+        </div>
+        <div class="card flat" style="padding:1.25rem;">
+          <h3 style="margin-bottom:0.4rem;">AI Generate Concepts <span class="badge bw1">LangChain Agent</span></h3>
+          <p style="font-size:0.82rem;">Reviews all scored ads and generates 5 original Skydo concepts. Each includes: headline, body, CTA, platform/format, audience, funnel stage, and which Skydo messages to use.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 3: SCORING FRAMEWORK -->
+<div class="stage-panel" id="s3">
+  <div class="wrap">
+    <div class="stage-head">
+      <div class="stage-num">03</div>
+      <span class="stage-label">Scoring Framework</span>
+      <h2>How Every Ad Is Scored</h2>
+      <p>6 criteria, each weighted by strategic importance to Skydo. Maximum possible score: 37.5 points.</p>
+    </div>
+
+    <!-- Criteria table -->
+    <div style="overflow-x:auto; margin-bottom:2rem;">
+      <table class="tbl" style="min-width:650px;">
+        <thead>
+          <tr><th>Criterion</th><th>Weight</th><th>What It Measures</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="hl">Value Prop Differentiation</td>
+            <td><span class="badge b-hi">x2.0</span></td>
+            <td>Does the ad highlight a concrete, unique advantage? Specific fee savings, speed, or features that differentiate.</td>
+          </tr>
+          <tr>
+            <td class="hl">Hook Strength</td>
+            <td><span class="badge b-med">x1.5</span></td>
+            <td>Would this stop an Indian freelancer or exporter mid-scroll? Specific, emotional, or surprising hooks.</td>
+          </tr>
+          <tr>
+            <td class="hl">Audience Targeting</td>
+            <td><span class="badge b-med">x1.5</span></td>
+            <td>Does it directly address Indian freelancers, exporters, or SMBs? Penalizes vague audiences.</td>
+          </tr>
+          <tr>
+            <td class="hl">Message Clarity</td>
+            <td><span class="badge bw3">x1.0</span></td>
+            <td>Can you instantly understand who it's for, what it solves, and the benefit &mdash; in under 10 words?</td>
+          </tr>
+          <tr>
+            <td class="hl">CTA Effectiveness</td>
+            <td><span class="badge bw3">x1.0</span></td>
+            <td>Is the CTA specific and tied to value? "Calculate Your Savings" beats "Learn More."</td>
+          </tr>
+          <tr>
+            <td class="hl">Production Quality</td>
+            <td><span class="badge b-lo">x0.5</span></td>
+            <td>Professional design, tight copy. Penalizes unfilled template variables or sloppy execution.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Formula -->
+    <div class="lbl" style="display:block; margin-bottom:0.75rem;">Weighted Score Formula</div>
+    <div class="formula-block" style="margin-bottom:1rem;">
+      weighted_score = (clarity &times; 1.0) + (hook &times; 1.5) + (targeting &times; 1.5) + (value_prop &times; 2.0) + (cta &times; 1.0) + (quality &times; 0.5)
+    </div>
+    <p style="margin-bottom:2.5rem;">The weights reflect strategic priority: <strong style="color:var(--text);">value proposition differentiation</strong> (x2) is king &mdash; a rough ad with a great offer beats a polished ad with a generic message. Hook strength and audience targeting (x1.5 each) follow. Production quality (x0.5) matters least.</p>
+
+    <!-- Score Examples -->
+    <div class="g2" style="margin-bottom:2.5rem;">
+      <div class="card yl">
+        <div style="display:flex; align-items:center; gap:0.65rem; margin-bottom:0.75rem;">
+          <span class="badge bw1">Strong Ad</span>
+          <span style="font-size:1.1rem; font-weight:800; color:var(--ok);">28 / 37.5</span>
+        </div>
+        <p style="font-size:0.82rem; margin-bottom:0.3rem;"><strong style="color:var(--text);">Headline:</strong> "Stop Losing $150/month to Hidden Forex Fees"</p>
+        <p style="font-size:0.82rem;">Specific dollar amount, names a pain point, directly targets freelancers losing money on cross-border transfers. High value prop + strong hook.</p>
+      </div>
+      <div class="card" style="border-left: 3px solid var(--danger); border-radius: 0 var(--r) var(--r) 0;">
+        <div style="display:flex; align-items:center; gap:0.65rem; margin-bottom:0.75rem;">
+          <span class="badge b-hi">Weak Ad</span>
+          <span style="font-size:1.1rem; font-weight:800; color:var(--danger);">7 / 37.5</span>
+        </div>
+        <p style="font-size:0.82rem; margin-bottom:0.3rem;"><strong style="color:var(--text);">Headline:</strong> "Send Money Abroad"</p>
+        <p style="font-size:0.82rem;">No specifics, no hook, no audience. Generic headline that could be any fintech. No differentiation from dozens of similar services.</p>
+      </div>
+    </div>
+
+    <!-- Full Rubric -->
+    <div class="lbl" style="display:block; margin-bottom:0.75rem;">Full Scoring Rubric</div>
+
+    <div class="g2" style="gap:1rem;">
+      <div class="card flat" style="padding:1.25rem;">
+        <h3 style="margin-bottom:0.65rem;">Value Prop Differentiation <span class="badge b-hi">x2.0</span></h3>
+        <div class="rubric-grid">
+          <span class="rubric-score">5</span><span class="rubric-desc">Concrete unique advantage &mdash; specific fee savings, speed, feature no one else has</span>
+          <span class="rubric-score">4</span><span class="rubric-desc">Clear value prop with some specificity</span>
+          <span class="rubric-score">3</span><span class="rubric-desc">Mentions "low fees" or "fast" without numbers</span>
+          <span class="rubric-score">2</span><span class="rubric-desc">Generic claims, no differentiation</span>
+          <span class="rubric-score">1</span><span class="rubric-desc">No value prop or irrelevant product</span>
+        </div>
+      </div>
+      <div class="card flat" style="padding:1.25rem;">
+        <h3 style="margin-bottom:0.65rem;">Hook Strength <span class="badge b-med">x1.5</span></h3>
+        <div class="rubric-grid">
+          <span class="rubric-score">5</span><span class="rubric-desc">Specific, emotional, stops the scroll &mdash; "$150/month" or a surprising stat</span>
+          <span class="rubric-score">4</span><span class="rubric-desc">Strong hook with a concrete claim or question</span>
+          <span class="rubric-score">3</span><span class="rubric-desc">Decent but generic &mdash; could be any fintech ad</span>
+          <span class="rubric-score">2</span><span class="rubric-desc">Weak, easily scrolled past</span>
+          <span class="rubric-score">1</span><span class="rubric-desc">Bland headline or just a URL</span>
+        </div>
+      </div>
+      <div class="card flat" style="padding:1.25rem;">
+        <h3 style="margin-bottom:0.65rem;">Audience Targeting <span class="badge b-med">x1.5</span></h3>
+        <div class="rubric-grid">
+          <span class="rubric-score">5</span><span class="rubric-desc">Directly names Indian freelancers, exporters, or SMBs with specific pain</span>
+          <span class="rubric-score">4</span><span class="rubric-desc">Addresses cross-border payment users with context</span>
+          <span class="rubric-score">3</span><span class="rubric-desc">Addresses "businesses" generally</span>
+          <span class="rubric-score">2</span><span class="rubric-desc">Vague audience, could be anyone</span>
+          <span class="rubric-score">1</span><span class="rubric-desc">Off-target: domestic payments, POS, checkout</span>
+        </div>
+      </div>
+      <div class="card flat" style="padding:1.25rem;">
+        <h3 style="margin-bottom:0.65rem;">Message Clarity <span class="badge bw3">x1.0</span></h3>
+        <div class="rubric-grid">
+          <span class="rubric-score">5</span><span class="rubric-desc">Instant understanding: who, what problem, what benefit</span>
+          <span class="rubric-score">4</span><span class="rubric-desc">Clear after a quick read</span>
+          <span class="rubric-score">3</span><span class="rubric-desc">Somewhat clear, some ambiguity</span>
+          <span class="rubric-score">2</span><span class="rubric-desc">Confusing, multiple messages competing</span>
+          <span class="rubric-score">1</span><span class="rubric-desc">Incomprehensible or no text content</span>
+        </div>
+      </div>
+      <div class="card flat" style="padding:1.25rem;">
+        <h3 style="margin-bottom:0.65rem;">CTA Effectiveness <span class="badge bw3">x1.0</span></h3>
+        <div class="rubric-grid">
+          <span class="rubric-score">5</span><span class="rubric-desc">"Calculate Your Savings" &mdash; specific, tied to value prop</span>
+          <span class="rubric-score">4</span><span class="rubric-desc">Action-specific: "Start Free Transfer"</span>
+          <span class="rubric-score">3</span><span class="rubric-desc">"Sign Up" or "Get Started" &mdash; functional but generic</span>
+          <span class="rubric-score">2</span><span class="rubric-desc">"Learn More" &mdash; weakest actionable CTA</span>
+          <span class="rubric-score">1</span><span class="rubric-desc">No CTA or broken link</span>
+        </div>
+      </div>
+      <div class="card flat" style="padding:1.25rem;">
+        <h3 style="margin-bottom:0.65rem;">Production Quality <span class="badge b-lo">x0.5</span></h3>
+        <div class="rubric-grid">
+          <span class="rubric-score">5</span><span class="rubric-desc">Professional design, tight copy, zero artifacts</span>
+          <span class="rubric-score">4</span><span class="rubric-desc">Clean and professional with minor issues</span>
+          <span class="rubric-score">3</span><span class="rubric-desc">Acceptable quality, some rough edges</span>
+          <span class="rubric-score">2</span><span class="rubric-desc">Low effort, template-like, misaligned elements</span>
+          <span class="rubric-score">1</span><span class="rubric-desc">Unfilled variables, broken layout, placeholder text</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Additional assessments -->
+    <div style="margin-top:2rem;">
+      <div class="lbl" style="display:block; margin-bottom:0.75rem;">Additional Assessments</div>
+      <div class="g2">
+        <div class="card yl">
+          <h3 style="margin-bottom:0.4rem;">Relevance Confidence <span class="badge bw3">1-5</span></h3>
+          <p style="font-size:0.85rem;">How confident is the AI that this ad is actually about cross-border payments? A 1 means it's almost certainly domestic (gateway, POS). A 5 means it's unmistakably cross-border.</p>
+        </div>
+        <div class="card yl">
+          <h3 style="margin-bottom:0.4rem;">Competitive Threat Level</h3>
+          <div style="display:flex; gap:0.4rem; margin:0.5rem 0 0.5rem;">
+            <span class="badge b-hi">HIGH</span>
+            <span class="badge b-med">MEDIUM</span>
+            <span class="badge b-lo">LOW</span>
+          </div>
+          <p style="font-size:0.85rem;">How dangerous is this specific ad to Skydo? HIGH means it directly targets our ICP with a compelling, differentiated offer we should learn from.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 4: AI STRATEGY -->
+<div class="stage-panel" id="s4">
+  <div class="wrap">
+    <div class="stage-head">
+      <div class="stage-num">04</div>
+      <span class="stage-label">AI Strategy</span>
+      <h2>How the AI Thinks Like Skydo</h2>
+      <p>The AI model is only as good as its instructions. A generic "score this ad" prompt produces generic results. Our prompt is designed to make the AI think like a Skydo growth marketer.</p>
+    </div>
+
+    <!-- Context injection -->
+    <div class="lbl" style="display:block; margin-bottom:0.75rem;">Skydo Context Injection</div>
+    <div class="qblock" style="margin-bottom:2rem;">
+      <p>Every AI call receives Skydo's full business context: what we do, our pricing ($19-29 flat fees), bank partners (HDFC, DBS, Visa), certifications (RBI AD-II, SOC 2), and key messages. This ensures the AI evaluates ads through Skydo's lens, not a generic fintech lens.</p>
+    </div>
+
+    <!-- ICP Tiers -->
+    <div class="lbl" style="display:block; margin-bottom:0.75rem;">ICP Tiers the AI Knows</div>
+    <div class="g3" style="margin-bottom:2.5rem;">
+      <div class="card">
+        <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.65rem;">
+          <span class="badge bw1">Primary</span>
+        </div>
+        <h3 style="margin-bottom:0.3rem;">Freelancers</h3>
+        <p style="font-size:0.82rem;">$1K-$10K/month in cross-border payments. Individual designers, developers, consultants receiving payments from international clients.</p>
+      </div>
+      <div class="card">
+        <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.65rem;">
+          <span class="badge bw2">Secondary</span>
+        </div>
+        <h3 style="margin-bottom:0.3rem;">IT Services Companies</h3>
+        <p style="font-size:0.82rem;">$10K-$50K/month. Small to mid-size IT firms, agencies, and service businesses with regular international invoices.</p>
+      </div>
+      <div class="card">
+        <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.65rem;">
+          <span class="badge bw3">Tertiary</span>
+        </div>
+        <h3 style="margin-bottom:0.3rem;">D2C Exporters</h3>
+        <p style="font-size:0.82rem;">Direct-to-consumer brands and physical goods exporters needing reliable cross-border payment infrastructure.</p>
+      </div>
+    </div>
+
+    <!-- Few-shot Calibration -->
+    <div class="lbl" style="display:block; margin-bottom:0.75rem;">Few-Shot Calibration</div>
+    <p style="margin-bottom:1rem;">The prompt includes two calibration examples that anchor the AI's scoring behavior:</p>
+    <div class="g2" style="margin-bottom:2.5rem;">
+      <div class="card flat" style="padding:1.25rem;">
+        <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
+          <span class="badge b-lo">Example 1</span>
+          <span style="font-size:0.88rem; font-weight:700; color:var(--ok);">~28/37.5</span>
+        </div>
+        <p style="font-size:0.82rem;">A strong Infinity App ad with specific fees, direct audience targeting, and a clear cross-border value prop. Teaches the AI what "good" looks like.</p>
+      </div>
+      <div class="card flat" style="padding:1.25rem;">
+        <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
+          <span class="badge b-hi">Example 2</span>
+          <span style="font-size:0.88rem; font-weight:700; color:var(--danger);">~7/37.5</span>
+        </div>
+        <p style="font-size:0.82rem;">A weak Razorpay domestic ad with no cross-border relevance. Teaches the AI what "bad" looks like and calibrates the low end of the scale.</p>
+      </div>
+    </div>
+
+    <!-- Safeguards -->
+    <div class="lbl" style="display:block; margin-bottom:0.75rem;">Safeguards Built Into the Prompt</div>
+    <div style="overflow-x:auto; margin-bottom:2.5rem;">
+      <table class="tbl">
+        <thead><tr><th>Safeguard</th><th>Why It Matters</th></tr></thead>
+        <tbody>
+          <tr><td class="hl">No hallucination</td><td>AI can only analyze information present in the ad. Cannot invent features or claims.</td></tr>
+          <tr><td class="hl">Template detection</td><td>Detects unfilled variables like <code style="font-size:0.82rem; background:var(--elevated); padding:0.1rem 0.35rem; border-radius:3px;">{{product.brand}}</code> and penalizes production quality accordingly.</td></tr>
+          <tr><td class="hl">Razorpay auto-classify</td><td>Domestic Razorpay ads automatically receive audience_targeting = 1. Prevents score inflation.</td></tr>
+          <tr><td class="hl">Strict formula</td><td>Weighted score must follow the exact formula &mdash; no rounding, no estimation, no shortcuts.</td></tr>
+          <tr><td class="hl">Actionable comments</td><td>Comments must be 2-3 lines of specific analysis. No generic praise like "good ad" allowed.</td></tr>
+          <tr><td class="hl">Structured output</td><td>Returns exactly 11 fields via JSON schema. Parser rejects malformed responses.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Model choice -->
+    <div class="rec-dark">
+      <div class="lbl" style="margin-bottom:0.75rem;">Model Choice</div>
+      <h3 style="font-size:1.1rem; margin-bottom:0.75rem;">Why GPT-4.1-mini?</h3>
+      <div class="g3" style="gap:1rem;">
+        <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:var(--r); padding:1.25rem;">
+          <div style="font-size:0.65rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.3); margin-bottom:0.3rem;">Cost</div>
+          <div style="font-size:1.2rem; font-weight:800; color:var(--cta);">$0.04</div>
+          <p style="font-size:0.78rem; color:rgba(255,255,255,0.4);">Per full run (30 ads + 5 concepts)</p>
+        </div>
+        <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:var(--r); padding:1.25rem;">
+          <div style="font-size:0.65rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.3); margin-bottom:0.3rem;">Speed</div>
+          <div style="font-size:1.2rem; font-weight:800; color:#fff;">Fast</div>
+          <p style="font-size:0.78rem; color:rgba(255,255,255,0.4);">Structured output in &lt;2s per ad</p>
+        </div>
+        <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:var(--r); padding:1.25rem;">
+          <div style="font-size:0.65rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.3); margin-bottom:0.3rem;">Quality</div>
+          <div style="font-size:1.2rem; font-weight:800; color:#fff;">High</div>
+          <p style="font-size:0.78rem; color:rgba(255,255,255,0.4);">Excellent at structured scoring tasks with detailed prompts</p>
+        </div>
+      </div>
+      <p style="font-size:0.82rem; margin-top:1rem;">At $0.04/run, a $4 budget supports ~100 runs. Larger models (Claude Sonnet, GPT-4o) cost 8-10x more with marginal quality gains on structured scoring tasks.</p>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 5: COMPETITORS -->
+<div class="stage-panel" id="s5">
+  <div class="wrap">
+    <div class="stage-head">
+      <div class="stage-num">05</div>
+      <span class="stage-label">Competitors</span>
+      <h2>Who We Track &amp; Why</h2>
+      <p>Three competitors selected for their relevance to Skydo's cross-border payments market. Each requires different filtering logic.</p>
+    </div>
+
+    <div class="g3" style="margin-bottom:2.5rem;">
+      <div class="card">
+        <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.75rem;">
+          <div style="width:36px; height:36px; border-radius:var(--r-sm); background:var(--danger-bg); display:flex; align-items:center; justify-content:center; font-weight:800; color:var(--danger); font-size:0.7rem;">R</div>
+          <div>
+            <h3 style="margin:0; line-height:1.2;">Razorpay</h3>
+            <span style="font-size:0.68rem; color:var(--text-3);">Filtered &middot; Cross-border only</span>
+          </div>
+        </div>
+        <p style="font-size:0.82rem; margin-bottom:0.75rem;">Large payments company with many product lines. <strong style="color:var(--text);">Only their MoneySaver cross-border product</strong> competes with Skydo. Payment gateway, POS, payroll, lending, and gift card ads are automatically excluded.</p>
+        <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+          <span class="badge b-info">Meta</span>
+          <span class="badge b-lo">Google</span>
+          <span class="badge b-hi">Strict Filter</span>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.75rem;">
+          <div style="width:36px; height:36px; border-radius:var(--r-sm); background:var(--ok-bg); display:flex; align-items:center; justify-content:center; font-weight:800; color:var(--ok); font-size:0.7rem;">I</div>
+          <div>
+            <h3 style="margin:0; line-height:1.2;">Infinity App</h3>
+            <span style="font-size:0.68rem; color:var(--text-3);">All ads relevant</span>
+          </div>
+        </div>
+        <p style="font-size:0.82rem; margin-bottom:0.75rem;">Direct competitor. 0.5% all-inclusive fee. Pure-play cross-border payments for freelancers and businesses. <strong style="color:var(--text);">All their ads are relevant</strong> &mdash; no filtering needed.</p>
+        <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+          <span class="badge b-info">Meta</span>
+          <span class="badge b-lo">Google</span>
+          <span class="badge b-lo">No Filter</span>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.75rem;">
+          <div style="width:36px; height:36px; border-radius:var(--r-sm); background:var(--warn-bg); display:flex; align-items:center; justify-content:center; font-weight:800; color:var(--warn); font-size:0.7rem;">X</div>
+          <div>
+            <h3 style="margin:0; line-height:1.2;">Xflow</h3>
+            <span style="font-size:0.68rem; color:var(--text-3);">All ads relevant</span>
+          </div>
+        </div>
+        <p style="font-size:0.82rem; margin-bottom:0.75rem;">Multi-currency accounts focused entirely on cross-border. <strong style="color:var(--text);">All ads relevant.</strong> Backed by significant ad spend on Google Ads.</p>
+        <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+          <span class="badge b-info">Meta</span>
+          <span class="badge b-lo">Google</span>
+          <span class="badge b-lo">No Filter</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filtering Logic -->
+    <div class="lbl" style="display:block; margin-bottom:0.75rem;">Razorpay Filtering Logic</div>
+    <div class="g2" style="margin-bottom:2rem;">
+      <div class="card flat" style="padding:1.25rem;">
+        <h3 style="margin-bottom:0.5rem; color:var(--ok);">Whitelist Keywords (Must Match)</h3>
+        <p style="font-size:0.82rem;">moneysaver, cross-border, international payment, export, forex, remittance, foreign currency, inward remittance, receive payment, global payment, freelancer payment, FIRA, FIRC</p>
+      </div>
+      <div class="card flat" style="padding:1.25rem;">
+        <h3 style="margin-bottom:0.5rem; color:var(--danger);">Blacklist Keywords (Auto-Exclude)</h3>
+        <p style="font-size:0.82rem;">payment gateway, POS, payroll, lending, credit card, neobank, business banking, loan, EMI, gift card, QR code, payment link, dynamic routing, UPI</p>
+      </div>
+    </div>
+
+    <!-- What we track -->
+    <div class="lbl" style="display:block; margin-bottom:0.75rem;">What We Extract Per Ad</div>
+    <div class="g2">
+      <div class="card flat" style="padding:1.25rem;">
+        <h3 style="margin-bottom:0.5rem;">From Meta Ad Library</h3>
+        <p style="font-size:0.82rem;">Headline, body copy, CTA, landing URL, media URLs (images/videos), carousel cards, publisher platforms, page name, page likes, ad format, start/end dates, active status, ad archive ID</p>
+      </div>
+      <div class="card flat" style="padding:1.25rem;">
+        <h3 style="margin-bottom:0.5rem;">From Google Ads Transparency</h3>
+        <p style="font-size:0.82rem;">Headline, description, landing URL, ad format, region stats (impressions by country), serving duration (days), total impressions ranges, geographic targeting, advertiser name, last shown date</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 6: MMVP & ROADMAP -->
+<div class="stage-panel" id="s6">
+  <div class="wrap">
+    <div class="stage-head">
+      <div class="stage-num">06</div>
+      <span class="stage-label">MMVP &amp; Roadmap</span>
+      <h2>Where This Goes Next</h2>
+      <p>What we built is a Minimum Meaningful Viable Product. It works end-to-end, but the real value compounds as we add layers of data, quality controls, and operational integration.</p>
+    </div>
+
+    <div class="qblock" style="margin-bottom:2.5rem;">
+      <p><strong>Current state:</strong> Fully functional pipeline that scrapes 2 platforms, scores 30+ ads with AI, and generates 5 Skydo-specific ad concepts per run. <strong>Next state:</strong> A continuously-improving competitive intelligence engine with broader data coverage, validated AI quality, and human-in-the-loop workflows.</p>
+    </div>
+
+    <!-- Category 1: Data & Creative Expansion -->
+    <div class="road-category">
+      <div class="road-category-label">Data &amp; Creative Expansion</div>
+
+      <div class="road-item-compact">
+        <button class="road-item-trigger" onclick="this.parentElement.classList.toggle('open')">
+          <div class="road-num">1</div>
+          <h3>LinkedIn Ads Scraping</h3>
+          <span class="badge b-info">3rd Platform</span>
+          <span class="chevron">&#9660;</span>
+        </button>
+        <div class="road-item-body"><div class="road-item-body-inner">
+          <p>LinkedIn is where B2B cross-border competitors spend heavily &mdash; Xflow and Razorpay both run targeted campaigns to IT services companies and freelancers there. Adding LinkedIn as a third source closes a major blind spot in our competitive coverage, especially for Skydo's secondary ICP (IT services, $10K-50K/month).</p>
+        </div></div>
+      </div>
+
+      <div class="road-item-compact">
+        <button class="road-item-trigger" onclick="this.parentElement.classList.toggle('open')">
+          <div class="road-num">2</div>
+          <h3>Image &amp; Video Generation for Ad Concepts</h3>
+          <span class="badge bw1">Auto-Mockups</span>
+          <span class="chevron">&#9660;</span>
+        </button>
+        <div class="road-item-body"><div class="road-item-body-inner">
+          <p>Right now the pipeline outputs text-based ad concepts. The natural next step is generating visual mockups &mdash; static images for Meta, short-form video scripts for Instagram Reels. This turns the output from "what to say" into "what to run," dramatically reducing time-to-launch for the growth team.</p>
+        </div></div>
+      </div>
+
+      <div class="road-item-compact">
+        <button class="road-item-trigger" onclick="this.parentElement.classList.toggle('open')">
+          <div class="road-num">3</div>
+          <h3>Historical Trend Tracking</h3>
+          <span class="badge bw3">Strategy Shifts</span>
+          <span class="chevron">&#9660;</span>
+        </button>
+        <div class="road-item-body"><div class="road-item-body-inner">
+          <p>Each run captures a snapshot. Over time, these snapshots become a time-series of competitor strategy: when did Razorpay pivot their MoneySaver messaging? Is Infinity App increasing Google ad spend? Trend data turns reactive intelligence into proactive strategy &mdash; you can spot shifts before they become threats.</p>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- Category 2: AI Quality & Evals -->
+    <div class="road-category">
+      <div class="road-category-label">AI Quality &amp; Evals</div>
+
+      <div class="road-item-compact">
+        <button class="road-item-trigger" onclick="this.parentElement.classList.toggle('open')">
+          <div class="road-num">4</div>
+          <h3>Score Consistency Testing</h3>
+          <span class="badge b-med">Variance Detection</span>
+          <span class="chevron">&#9660;</span>
+        </button>
+        <div class="road-item-body"><div class="road-item-body-inner">
+          <p>Run the same ad through the scoring pipeline 3 times and measure variance. If the same ad gets 28/37.5 on one run and 19/37.5 on another, that's a signal to tighten the prompt or add more calibration examples. This is the simplest, highest-leverage eval &mdash; it tells you how much to trust any individual score.</p>
+        </div></div>
+      </div>
+
+      <div class="road-item-compact">
+        <button class="road-item-trigger" onclick="this.parentElement.classList.toggle('open')">
+          <div class="road-num">5</div>
+          <h3>Human Calibration Set</h3>
+          <span class="badge b-hi">Ground Truth</span>
+          <span class="chevron">&#9660;</span>
+        </button>
+        <div class="road-item-body"><div class="road-item-body-inner">
+          <p>Have a domain expert score 20 representative ads by hand. Then compare AI scores against human scores, measure r-squared, and identify where the model diverges. This creates a ground truth benchmark &mdash; the gold standard for tuning prompts, testing new models, and proving the system's reliability to stakeholders.</p>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- Category 3: Human-in-the-Loop & Ops -->
+    <div class="road-category">
+      <div class="road-category-label">Human-in-the-Loop &amp; Ops</div>
+
+      <div class="road-item-compact">
+        <button class="road-item-trigger" onclick="this.parentElement.classList.toggle('open')">
+          <div class="road-num">6</div>
+          <h3>Concept Approval Gate</h3>
+          <span class="badge b-lo">Quality Control</span>
+          <span class="chevron">&#9660;</span>
+        </button>
+        <div class="road-item-body"><div class="road-item-body-inner">
+          <p>Before ad concepts are published or shared with the creative team, route them through a Slack or email approval step. A growth lead reviews the 5 generated concepts, approves or rejects each one, and only approved concepts proceed to the output sheet. This keeps a human in the loop at the highest-stakes decision point.</p>
+        </div></div>
+      </div>
+
+      <div class="road-item-compact">
+        <button class="road-item-trigger" onclick="this.parentElement.classList.toggle('open')">
+          <div class="road-num">7</div>
+          <h3>Scheduled Daily/Weekly Runs</h3>
+          <span class="badge bw3">Cron Trigger</span>
+          <span class="chevron">&#9660;</span>
+        </button>
+        <div class="road-item-body"><div class="road-item-body-inner">
+          <p>Replace the manual trigger with a cron schedule &mdash; daily for active campaign periods, weekly for baseline monitoring. Automated runs mean the Google Sheet stays current without anyone remembering to press a button. Combined with historical tracking, this creates a living competitive dashboard.</p>
+        </div></div>
+      </div>
+
+      <div class="road-item-compact">
+        <button class="road-item-trigger" onclick="this.parentElement.classList.toggle('open')">
+          <div class="road-num">8</div>
+          <h3>Slack Alerts for HIGH Threat Ads</h3>
+          <span class="badge b-hi">Real-Time</span>
+          <span class="chevron">&#9660;</span>
+        </button>
+        <div class="road-item-body"><div class="road-item-body-inner">
+          <p>When the scoring pipeline flags an ad as HIGH competitive threat, automatically post it to a Slack channel with the ad details, scores, and AI commentary. The growth team gets notified the moment a competitor launches something that directly threatens Skydo &mdash; no need to check the sheet manually.</p>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 7: COST & SPECS -->
+<div class="stage-panel" id="s7">
+  <div class="wrap">
+    <div class="stage-head">
+      <div class="stage-num">07</div>
+      <span class="stage-label">Cost &amp; Specs</span>
+      <h2>Technical Specifications</h2>
+      <p>What it costs, how fast it runs, and what it's built on.</p>
+    </div>
+
+    <div class="stat-grid" style="margin-bottom:2.5rem;">
+      <div class="stat-block">
+        <div class="sv">~$0.04</div>
+        <div class="sl">AI Cost Per Run</div>
+      </div>
+      <div class="stat-block">
+        <div class="sv">~10 min</div>
+        <div class="sl">End-to-End Runtime</div>
+      </div>
+      <div class="stat-block">
+        <div class="sv">27</div>
+        <div class="sl">Workflow Nodes</div>
+      </div>
+      <div class="stat-block">
+        <div class="sv">100+</div>
+        <div class="sl">Runs on $4 Budget</div>
+      </div>
+    </div>
+
+    <div class="g2" style="margin-bottom:2.5rem;">
+      <div>
+        <div class="lbl" style="display:block; margin-bottom:0.75rem;">Cost Breakdown</div>
+        <table class="tbl">
+          <thead><tr><th>Component</th><th>Cost</th></tr></thead>
+          <tbody>
+            <tr><td class="hl">AI Scoring (30 ads)</td><td>~$0.03</td></tr>
+            <tr><td class="hl">AI Concepts (5 concepts)</td><td>~$0.01</td></tr>
+            <tr><td class="hl">Apify Scraping</td><td>Variable (credit-based)</td></tr>
+            <tr><td class="hl">n8n Cloud</td><td>Included in plan</td></tr>
+            <tr><td class="hl">Google Sheets</td><td>Free</td></tr>
+            <tr><td class="hl">Gmail</td><td>Free</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="lbl" style="display:block; margin-bottom:0.75rem;">Tech Stack</div>
+        <table class="tbl">
+          <thead><tr><th>Layer</th><th>Technology</th></tr></thead>
+          <tbody>
+            <tr><td class="hl">Orchestration</td><td>n8n Cloud</td></tr>
+            <tr><td class="hl">AI Model</td><td>GPT-4.1-mini (OpenAI)</td></tr>
+            <tr><td class="hl">AI Framework</td><td>LangChain (n8n native)</td></tr>
+            <tr><td class="hl">Scraping</td><td>Apify (Meta + Google actors)</td></tr>
+            <tr><td class="hl">Output</td><td>Google Sheets + Gmail</td></tr>
+            <tr><td class="hl">Output Parser</td><td>Structured Output (JSON Schema)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Runtime breakdown -->
+    <div class="lbl" style="display:block; margin-bottom:0.75rem;">Runtime Breakdown</div>
+    <div style="overflow-x:auto;">
+      <table class="tbl">
+        <thead><tr><th>Phase</th><th>Duration</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td class="hl">Meta Ad Scraping</td><td>3-4 min</td><td>3 pages scraped sequentially via Apify</td></tr>
+          <tr><td class="hl">Google Ad Scraping</td><td>3-4 min</td><td>2 batches (Xflow+Infinity, then Razorpay)</td></tr>
+          <tr><td class="hl">Filter + Dedup</td><td>&lt;1 sec</td><td>JavaScript Code nodes, instant</td></tr>
+          <tr><td class="hl">AI Scoring</td><td>2-3 min</td><td>30 ads scored individually via LangChain</td></tr>
+          <tr><td class="hl">AI Concepts</td><td>30-60 sec</td><td>Single call generating 5 concepts</td></tr>
+          <tr><td class="hl">Write + Email</td><td>&lt;5 sec</td><td>Google Sheets API + Gmail</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <p>Skydo Competitive Ad Intelligence &middot; Built by <strong>Harsh Jain Ashok</strong> &middot; March 2026</p>
+    <p style="margin-top:0.35rem;">Powered by n8n &middot; GPT-4.1-mini &middot; Apify</p>
+  </div>
+</footer>
+
+<!-- TAB SWITCHING -->
+<script>
+  document.querySelectorAll('.stage-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.stage-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.stage-panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.stage).classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>
